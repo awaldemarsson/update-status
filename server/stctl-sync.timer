@@ -1,0 +1,10 @@
+# /etc/systemd/system/stctl-sync.timer
+[Unit]
+Description=Share update folders with newly approved clients every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

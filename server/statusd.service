@@ -1,0 +1,48 @@
+# /etc/systemd/system/statusd.service
+[Unit]
+Description=Update status receiver (statusd)
+After=network.target
+
+[Service]
+Type=simple
+User=statusd
+Group=statusd
+ExecStart=/usr/bin/python3 /opt/statusd/statusd.py --config /etc/statusd/statusd.ini serve
+Restart=on-failure
+RestartSec=5
+
+# Creates /var/lib/statusd owned by statusd
+StateDirectory=statusd
+StateDirectoryMode=0700
+UMask=0077
+
+# Sandboxing
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# The service only ever talks to nginx and Syncthing on this machine
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

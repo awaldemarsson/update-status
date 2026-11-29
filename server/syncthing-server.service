@@ -1,0 +1,45 @@
+# /etc/systemd/system/syncthing-server.service
+# Syncthing for the update system, as the unprivileged user 'syncthing'.
+[Unit]
+Description=Syncthing (update distribution server)
+After=network.target
+
+[Service]
+Type=simple
+User=syncthing
+Group=syncthing
+# No default folder, no self-restart monitor, no auto-upgrade (works with Syncthing 1.x and 2.x)
+Environment=STNODEFAULTFOLDER=1 STNORESTART=1 STNOUPGRADE=1
+ExecStart=/usr/bin/syncthing serve --no-browser --home=/var/lib/syncthing
+Restart=on-failure
+RestartSec=10
+SuccessExitStatus=3 4
+RestartForceExitStatus=3 4
+
+StateDirectory=syncthing
+StateDirectoryMode=0700
+UMask=0027
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/syncthing /srv/sync /srv/sync-staging
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

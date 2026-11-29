@@ -1,0 +1,20 @@
+# /etc/systemd/system/stctl-sync.service
+# Shares the live folders with clients approved in statusd (run by stctl-sync.timer).
+[Unit]
+Description=Share update folders with approved clients
+After=syncthing-server.service statusd.service
+Requires=syncthing-server.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/statusd/stctl.py --config /etc/update-sync/sync.ini sync-devices
+ProtectSystem=strict
+ReadWritePaths=/var/lib/update-sync
+# SQLite needs to touch the -shm file even for read-only access to a WAL database
+ReadWritePaths=/var/lib/statusd
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+StateDirectory=update-sync
+IPAddressDeny=any
+IPAddressAllow=localhost
